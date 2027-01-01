@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CalendarPage } from "./CalendarPage";
 
@@ -12,7 +12,7 @@ vi.mock("../api/events", () => ({
         title: "General Assembly",
         description: null,
         category: "ORGANIZATION",
-        starts_on: "2026-10-15",
+        starts_on: "2099-06-15",
         ends_on: null,
         start_time: "18:00:00",
         end_time: null,
@@ -50,6 +50,10 @@ vi.mock("../api/resources", () => ({
 }));
 
 describe("CalendarPage", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   it("shows schedule layout, month grid, and up next panel", async () => {
     render(
       <MemoryRouter>

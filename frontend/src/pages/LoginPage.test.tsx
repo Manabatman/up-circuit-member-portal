@@ -66,14 +66,14 @@ describe("LoginPage", () => {
     );
 
     expect(screen.getByRole("link", { name: /create an account/i })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /don't have a member portal account yet/i })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /first-time renewal form/i })).toBeTruthy();
 
     await user.type(screen.getByLabelText(/email/i), "member@up.edu.ph");
     await user.type(screen.getByLabelText(/^password$/i), "validpassword12");
     await user.click(screen.getByRole("button", { name: /log in/i }));
 
     expect(await screen.findByRole("heading", { name: /verification code/i })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: /don't have a member portal account yet/i })).toBeNull();
     expect(screen.queryByRole("link", { name: /create an account/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /first-time renewal form/i })).toBeNull();
   });
 });

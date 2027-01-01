@@ -5,22 +5,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { login, verifyCode } from "../api/auth";
 import { describeApiError } from "../api/client";
 import { FIRST_TIME_RENEWAL_FORM_URL } from "../constants";
-import { BrandMark, Button, ExternalLink, FormField, TextInput } from "../components/ui";
+import { Button, ExternalLink, FormField, PortalBrandBlock, TextInput } from "../components/ui";
 import styles from "../components/ui.module.css";
 
 function FirstTimeRenewalPanel() {
   return (
     <aside className={styles.loginOnboarding} aria-label="First-time renewal">
-      <h3 className={styles.loginOnboardingTitle}>Don&apos;t have a Member Portal account yet?</h3>
       <p className={styles.loginOnboardingBody}>
-        <strong>Existing members</strong> — sign in above with your UP email and password.
-      </p>
-      <p className={styles.loginOnboardingBody}>
-        <strong>New to the portal?</strong>{" "}
-        <Link to="/register" className="font-medium text-bright-blue">
-          Create an account
-        </Link>{" "}
-        with your @up.edu.ph email.
+        <strong>Already a member?</strong> Sign in above with your @up.edu.ph email.
       </p>
       <ExternalLink href={FIRST_TIME_RENEWAL_FORM_URL} className={styles.loginOnboardingCta}>
         First-time renewal form ↗
@@ -83,11 +75,7 @@ export function LoginPage() {
   return (
     <main className={styles.loginPage}>
       <section className={styles.loginCard}>
-        <div className={styles.loginBrand}>
-          <BrandMark size="xl" />
-          <p className={styles.loginBrandTitle}>UP Circuit</p>
-          <p className={styles.loginBrandSubtitle}>Member Portal</p>
-        </div>
+        <PortalBrandBlock />
 
         {step === "password" ? (
           <>
@@ -124,6 +112,13 @@ export function LoginPage() {
                 {loading ? "Signing in…" : "Log In"}
               </Button>
             </form>
+            <Link to="/register" className={`${styles.btn} ${styles.btnSecondary} ${styles.loginSubmit}`}>
+              Create an account
+            </Link>
+            <p className={`${styles.loginHelper} ${styles.loginRegisterHint}`}>
+              New members need a valid <strong>@up.edu.ph</strong> email. Officer approval is required
+              after signup.
+            </p>
           </>
         ) : (
           <div className={styles.otpPanel}>

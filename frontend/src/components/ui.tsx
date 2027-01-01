@@ -16,9 +16,19 @@ import { Icon, type IconName } from "./Icon";
 import { ProjectVisual } from "./ProjectVisual";
 import styles from "./ui.module.css";
 
-export function Spinner({ label = "Loading…" }: { label?: string }) {
+export function Spinner({
+  label = "Loading…",
+  className,
+}: {
+  label?: string;
+  className?: string;
+}) {
   return (
-    <div className={styles.spinnerWrap} role="status" aria-live="polite">
+    <div
+      className={`${styles.spinnerWrap} ${className ?? ""}`.trim()}
+      role="status"
+      aria-live="polite"
+    >
       <div className={styles.spinnerRing} aria-hidden />
       <span className={styles.spinnerLabel}>{label}</span>
     </div>
@@ -648,11 +658,21 @@ export function BrandMark({ size = "md" }: { size?: "sm" | "md" | "lg" | "xl" })
   );
 }
 
+export function PortalBrandBlock({ subtitle = "Member Portal" }: { subtitle?: string }) {
+  return (
+    <div className={styles.portalBrand}>
+      <BrandMark size="xl" />
+      <p className={styles.portalBrandTitle}>UP Circuit</p>
+      <p className={styles.portalBrandSubtitle}>{subtitle}</p>
+    </div>
+  );
+}
+
 export function SessionSplash() {
   return (
     <div className={styles.sessionSplash}>
-      <BrandMark size="lg" />
-      <Spinner label="Loading session…" />
+      <PortalBrandBlock subtitle="Member Portal" />
+      <Spinner label="Loading session…" className={styles.sessionSplashSpinner} />
     </div>
   );
 }

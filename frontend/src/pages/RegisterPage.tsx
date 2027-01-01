@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { registerAccount } from "../api/auth";
 import { describeApiError } from "../api/client";
-import { BrandMark, Button, FormField, TextInput } from "../components/ui";
+import { Button, FormField, PortalBrandBlock, TextInput } from "../components/ui";
 import styles from "../components/ui.module.css";
 
 export function RegisterPage() {
@@ -43,11 +43,7 @@ export function RegisterPage() {
   return (
     <main className={styles.loginPage}>
       <section className={styles.loginCard}>
-        <div className={styles.loginBrand}>
-          <BrandMark size="xl" />
-          <p className={styles.loginBrandTitle}>UP Circuit</p>
-          <p className={styles.loginBrandSubtitle}>Create your account</p>
-        </div>
+        <PortalBrandBlock subtitle="Create your account" />
         <h2 className={styles.loginHeading}>Register</h2>
         <p className={styles.loginHelper}>
           Use your <strong>@up.edu.ph</strong> email. Your account stays{" "}

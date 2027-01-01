@@ -106,7 +106,10 @@ Routes are defined in `frontend/src/App.tsx`. Page components live in `frontend/
 | `/login` | `frontend/src/pages/LoginPage.tsx` |
 | `/dashboard` | `frontend/src/pages/DashboardPage.tsx` |
 | `/resources` | `frontend/src/pages/ResourcesPage.tsx` → uses `ResourceHubPage.tsx` |
-| `/academic-drive` | `frontend/src/pages/AcademicDrivePage.tsx` → uses `ResourceHubPage.tsx` |
+| `/academic-drive` | `frontend/src/pages/AcademicDrivePage.tsx` |
+| `/calendar` | `frontend/src/pages/CalendarPage.tsx` |
+| `/projects` | `frontend/src/pages/ProjectsPage.tsx` (flagship catalog; partly demo content) |
+| `/projects/squeeeze` | `frontend/src/pages/SqueezeWorkspacePage.tsx` (demo worksheet) |
 | `/divisions` | `frontend/src/pages/DivisionsPage.tsx` |
 | `/divisions/:divisionId` | `frontend/src/pages/DivisionDetailPage.tsx` |
 | `/directory` | `frontend/src/pages/DirectoryPage.tsx` |
@@ -140,6 +143,24 @@ Routers are registered in `backend/app/main.py`.
 - Do not hardcode Circuit links in the frontend — officers add them in **Admin → Resources**.
 
 More detail: [where-to-edit.md](../guides/where-to-edit.md)
+
+---
+
+## Picking up development (handoff)
+
+**Shipped member routes** are listed in `frontend/src/App.tsx`. Anything under `frontend/src/pages/` that is **not** imported there is dead code and can be removed.
+
+| Area | Where to edit |
+|---|---|
+| Login / register UI | `LoginPage.tsx`, `RegisterPage.tsx` |
+| Academic Drive link + upcoming exams list | `AcademicDrivePage.tsx`; exam dates in `frontend/src/content/eeeExamSchedule.ts` (static file — update and redeploy) |
+| Org calendar grid + sidebar | `CalendarPage.tsx`; portal events from **Admin → Events** (API); course exams from `eeeExamSchedule.ts` |
+| Officer-managed links | **Admin → Resources** (database), not hardcoded tiles when possible |
+| Demo / placeholder | `frontend/src/demo/` — used by **Flagship Events** and **SquEEEze** until real data replaces it |
+
+**Not built yet** (see `docs/README.md` and M2 plan): email verification, password reset, member profile editing, announcements, gallery.
+
+**Deploy:** Vercel (frontend) + Render (backend). Do not push until leadership signs off; production DB migrations run on Render pre-deploy.
 
 ---
 

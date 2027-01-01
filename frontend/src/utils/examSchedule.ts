@@ -117,6 +117,12 @@ export function upcomingExams(fromDate = new Date(), withinDays = STUDY_NEXT_DAY
   return allScheduledExams().filter((e) => e.date >= startIso && e.date <= endIso);
 }
 
+/** All scheduled exams that have not ended yet (no day cap). */
+export function scheduledExamsFromToday(fromDate = new Date()): ScheduledCourseExam[] {
+  const startIso = localIsoDate(fromDate);
+  return allScheduledExams().filter((e) => examEndDate(e) >= startIso);
+}
+
 export function examsInMonth(year: number, month: number): ScheduledCourseExam[] {
   const monthStart = localIsoDate(new Date(year, month, 1));
   const monthEnd = localIsoDate(new Date(year, month + 1, 0));
@@ -163,6 +169,37 @@ export function examAgendaSortKey(exam: ScheduledCourseExam): string {
 export type MergedAgendaItem =
   | { kind: "event"; sortKey: string; event: import("../api/events").PortalEvent }
   | { kind: "exam"; sortKey: string; exam: ScheduledCourseExam };
+
+export function mergeAgendaInMonth(
+  events: import("../api/events").PortalEvent[],
+  year: number,
+  month: number,
+  limit = 20,
+): MergedAgendaItem[] {
+  const monthStart = localIsoDate(new Date(year, month, 1));
+  const monthEnd = localIsoDate(new Date(year, month + 1, 0));
+
+  const eventEnd = (event: import("../api/events").PortalEvent) =>
+    event.ends_on ?? event.starts_on;
+
+  const eventItems: MergedAgendaItem[] = events
+    .filter((e) => e.starts_on <= monthEnd && eventEnd(e) >= monthStart)
+    .map((event) => ({
+      kind: "event" as const,
+      sortKey: `${event.starts_on}T${(event.start_time ?? "00:00").slice(0, 5)}`,
+      event,
+    }));
+
+  const examItems: MergedAgendaItem[] = examsInMonth(year, month).map((exam) => ({
+    kind: "exam" as const,
+    sortKey: examAgendaSortKey(exam),
+    exam,
+  }));
+
+  return [...eventItems, ...examItems]
+    .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+    .slice(0, limit);
+}
 
 export function mergeUpcomingAgenda(
   events: import("../api/events").PortalEvent[],

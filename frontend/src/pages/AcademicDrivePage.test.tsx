@@ -14,11 +14,7 @@ vi.mock("../utils/examSchedule", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../utils/examSchedule")>();
   return {
     ...actual,
-    upcomingExams: vi.fn().mockReturnValue([]),
-    courseCatalog: vi.fn().mockReturnValue([
-      { courseCode: "EEE 131", courseName: "Electronics I", resourceSummary: "Notes" },
-    ]),
-    examArchives: vi.fn().mockReturnValue([]),
+    scheduledExamsFromToday: vi.fn().mockReturnValue([]),
   };
 });
 
@@ -45,7 +41,7 @@ describe("AcademicDrivePage", () => {
     });
   });
 
-  it("shows Open Full Academic Drive and Study Next sections", async () => {
+  it("shows Open Full Academic Drive and Upcoming exams", async () => {
     vi.mocked(fetchResources).mockResolvedValue({
       items: [
         {
@@ -79,15 +75,14 @@ describe("AcademicDrivePage", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "Official Academic Google Drive" })).toBeTruthy();
-      expect(screen.getByRole("heading", { name: "Study Next" })).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Upcoming exams" })).toBeTruthy();
       const featured = screen.getByLabelText("Official Academic Drive");
       const driveLink = within(featured).getByRole("link", { name: /open full academic drive/i });
       expect(driveLink.getAttribute("href")).toBe("https://drive.google.com/drive/folders/demo");
-      expect(screen.getByText(/No upcoming exams in the next two weeks/i)).toBeTruthy();
-      expect(screen.getByRole("heading", { name: "Browse by Course" })).toBeTruthy();
-      expect(screen.getAllByText("EEE 131").length).toBeGreaterThan(0);
-      expect(screen.queryByRole("link", { name: /EEE 131/i })).toBeNull();
-      expect(screen.getByRole("heading", { name: "Recently Added" })).toBeTruthy();
+      expect(screen.getByText(/No upcoming exams on the schedule/i)).toBeTruthy();
+      expect(screen.queryByRole("heading", { name: "Browse by Course" })).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Recently Added" })).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Exam Archives" })).toBeNull();
     });
   });
 

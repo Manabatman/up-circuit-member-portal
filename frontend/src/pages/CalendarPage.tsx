@@ -35,6 +35,8 @@ import {
   examOverlapsRange,
   examStableKey,
   formatExamAgendaMeta,
+  examsInMonth,
+  mergeAgendaInMonth,
   mergeUpcomingAgenda,
   multiDayExams,
   resolveExamUrl,
@@ -111,10 +113,11 @@ export function CalendarPage() {
     year: "numeric",
   });
 
-  const monthEventCount = useMemo(
-    () => events.filter((e) => eventOccursInMonth(e, viewYear, viewMonth)).length,
-    [events, viewYear, viewMonth],
-  );
+  const monthEventCount = useMemo(() => {
+    const portalCount = events.filter((e) => eventOccursInMonth(e, viewYear, viewMonth)).length;
+    const examCount = examsInMonth(viewYear, viewMonth).length;
+    return portalCount + examCount;
+  }, [events, viewYear, viewMonth]);
 
   const singleDayByDate = useMemo(() => {
     const map = new Map<string, PortalEvent[]>();
@@ -132,18 +135,30 @@ export function CalendarPage() {
   const rangeEvents = useMemo(() => events.filter(isMultiDayEvent), [events]);
   const rangeExams = useMemo(() => multiDayExams(), []);
 
-  const upNext = useMemo(() => mergeUpcomingAgenda(events, new Date(), 8), [events]);
+  const viewingPastMonth = useMemo(() => {
+    const viewStart = new Date(viewYear, viewMonth, 1).getTime();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), 1).getTime();
+    return viewStart < todayStart;
+  }, [viewYear, viewMonth, today]);
+
+  const sidePanelItems = useMemo(() => {
+    if (viewingPastMonth) {
+      return mergeAgendaInMonth(events, viewYear, viewMonth, 20);
+    }
+    return mergeUpcomingAgenda(events, today, 8);
+  }, [events, viewYear, viewMonth, viewingPastMonth, today]);
 
   const examSchedule = useMemo(() => allScheduledExams(), []);
 
-  const upNextMonthLabel = useMemo(() => {
-    if (upNext.length === 0) {
-      return new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, { month: "long" });
-    }
-    const firstKey = upNext[0].sortKey.slice(0, 10);
-    const first = new Date(`${firstKey}T12:00:00`);
-    return first.toLocaleDateString(undefined, { month: "long" });
-  }, [upNext, viewYear, viewMonth]);
+  const sidePanelMonthLabel = useMemo(
+    () =>
+      new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, {
+        month: "long",
+      }),
+    [viewYear, viewMonth],
+  );
+
+  const sidePanelEyebrow = viewingPastMonth ? "IN THIS MONTH" : "UP NEXT";
 
   function prevMonth() {
     if (viewMonth === 0) {
@@ -392,16 +407,24 @@ export function CalendarPage() {
           </PortalCard>
 
           <PortalCard className={styles.calendarUpNextCard}>
-            <p className={styles.calendarUpNextEyebrow}>UP NEXT</p>
-            <p className={styles.calendarUpNextMonth}>{upNextMonthLabel}</p>
-            {upNext.length === 0 ? (
+            <p className={styles.calendarUpNextEyebrow}>{sidePanelEyebrow}</p>
+            <p className={styles.calendarUpNextMonth}>{sidePanelMonthLabel}</p>
+            {sidePanelItems.length === 0 ? (
               <div>
-                <p className="m-0 text-sm font-medium text-circuit-navy">No upcoming events</p>
-                <p className="mt-1 text-sm text-text-secondary">You&apos;re all caught up.</p>
+                <p className="m-0 text-sm font-medium text-circuit-navy">
+                  {viewingPastMonth
+                    ? `No events in ${sidePanelMonthLabel}`
+                    : "No upcoming events"}
+                </p>
+                <p className="mt-1 text-sm text-text-secondary">
+                  {viewingPastMonth
+                    ? "Nothing was scheduled in this month."
+                    : "You\u2019re all caught up."}
+                </p>
               </div>
             ) : (
               <ul className={`m-0 list-none p-0 ${styles.calendarUpNextList}`}>
-                {upNext.map((item) =>
+                {sidePanelItems.map((item) =>
                   item.kind === "event" ? (
                     <li key={`event-${item.event.id}`} className={styles.calendarAgendaRow}>
                       <EventDateBlock isoDate={item.event.starts_on} variant="agenda" />
